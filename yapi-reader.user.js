@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.13.2
+// @version      2.13.3
+// @homepageURL  https://github.com/Zephyr-Aether/yapi-reader
+// @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
 // @downloadURL  https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
 // @description  以独立面板展示接口信息、请求参数和返回结构，支持复制 Swagger、接口清单、YApi 原生 Mock 调试及前端零侵入 Mock 拦截
