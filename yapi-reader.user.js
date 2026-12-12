@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.15.0
+// @version      2.15.1
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -707,7 +707,6 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
         const checked = isRuleEnabledForSite(r, s);
         return `<div class="row"><input type="checkbox" data-rule-key="${esc(r.key)}" ${checked ? 'checked' : ''}><span class="badge">${esc(r.method)}</span><div class="row-info"><div class="row-title">${esc(r.title)}</div><div class="row-path">${esc(r.fullPath || r.path)}</div></div>${hasCustom ? '<span class="custom-pill">自定义</span>' : ''}${hit ? `<span class="status-pill" data-err="${hit.status >= 400}">${hit.status}</span>` : ''}<button type="button" class="d-btn" data-edit-rule="${esc(r.key)}">编辑返回</button></div>`;
       }).join('') : '<div class="empty">没有匹配的接口规则</div>') : '<div class="empty">暂无接口规则，请在 YApi 将接口加入清单或保存 Mock。</div>';
-      if (!editingRuleKey) bs.querySelector('#bm-rule-editor').classList.add('hidden');
       renderLogs();
     };
     bridgeRenderFn = render;
