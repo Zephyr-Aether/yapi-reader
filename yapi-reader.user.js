@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.13.0
+// @version      2.13.1
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
 // @downloadURL  https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
 // @description  以独立面板展示接口信息、请求参数和返回结构，支持复制 Swagger、接口清单、YApi 原生 Mock 调试及前端零侵入 Mock 拦截
@@ -1179,8 +1179,9 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     const basepath=ms?.basepath || '';
     const projectName=ms?.projectName || '';
     const prefix=location.pathname.split('/project/')[0];
-    const mockPath=projectInterfacePath(data.path,basepath);
-    upsertBridgeRule({key,title:data.title || currentId,method:data.method,path:data.path,mockPath,fullPath:resolveFrontendMatchPath(mockPath,basepath,projectName),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(project)}`});
+    const mockPath=rawYApiMockPath(data.path,basepath);
+      const fullPath=projectInterfacePath(data.path,basepath);
+    upsertBridgeRule({key,title:data.title || currentId,method:data.method,path:data.path,mockPath,fullPath:resolveFrontendMatchPath(fullPath,basepath,projectName),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(project)}`});
     saveCollection();renderCollection();notify(existed?`「${data.title || currentId}」已在清单中，已更新最新快照`:`已将「${data.title || currentId}」加入接口清单`);
   }
   renderCollection();
@@ -1380,7 +1381,13 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     return {...document,paths:{[projectInterfacePath(path,basepath)]:methods}};
   }
 
-  function projectInterfacePath(path,basepath) {
+  function rawYApiMockPath(path,basepath) {
+  const prefix=(basepath||'').replace(/^\/+|\/+$/g,'');
+  const normalized=path.startsWith('/')?path:'/'+path;
+  return prefix?`/${prefix}${normalized}`:normalized;
+}
+
+function projectInterfacePath(path,basepath) {
     const prefix=basepath.replace(/^\/+|\/+$/g,'');
     const normalized=path.startsWith('/')?path:'/'+path;
     return prefix&&normalized!==`/${prefix}`&&!normalized.startsWith(`/${prefix}/`)?`/${prefix}${normalized}`:normalized;
@@ -1556,8 +1563,9 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     const regex=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     for(const {project,path,basepath,projectName} of entries) {
       if(!path||/[?#]/.test(path))throw Error(`接口路径无效：${path || '（空）'}`);
-      const mockPath=projectInterfacePath(path,basepath);
-      const matchPath=resolveFrontendMatchPath(mockPath,basepath,projectName);
+      const mockPath=rawYApiMockPath(path,basepath);
+      const fullPath=projectInterfacePath(path,basepath);
+      const matchPath=resolveFrontendMatchPath(fullPath,basepath,projectName);
       const splitParts=p=>p.split(/(:[a-zA-Z_][\w]*|\{[^/{}]+\})/g);
       const mParts=splitParts(matchPath);
       const tParts=splitParts(mockPath);
@@ -1803,7 +1811,7 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     if(state.projectError)throw Error(state.projectError);
     const path=state.path.replace(/:([\w]+)|\{([^}]+)\}/g,(_,a,b)=>encodeURIComponent(a||b));
     if(!path.startsWith('/')||/[?#]/.test(path)||path.split('/').some(p=>p==='.'||p==='..'))throw Error('请填写有效接口路径，Query 在下方单独填写');
-    const url=new URL(mockBase()+projectInterfacePath(path,state.basepath || ''));
+    const url=new URL(mockBase()+rawYApiMockPath(path,state.basepath||''));
     const query=JSON.parse(state.query);
     if(!query||typeof query!=='object'||Array.isArray(query))throw Error('Query 须为 JSON 对象');
     if(Object.hasOwn(query,mockSceneParameter))throw Error('请通过 Mock 场景按钮选择场景，Query 中不能填写场景保留参数');
@@ -2214,8 +2222,9 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       s.saveMessage='服务器配置及实际响应验证通过';
       storeMockConfiguration(s,key,true);
       const prefix=location.pathname.split('/project/')[0];
-      const mockPath=projectInterfacePath(s.path,s.basepath || '');
-      upsertBridgeRule({key:`${projectId}:${interfaceId}`,title:data.title || interfaceId,method:data.method,path:s.path,mockPath,fullPath:resolveFrontendMatchPath(mockPath,s.basepath || '',s.projectName || ''),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(projectId)}`});
+      const mockPath=rawYApiMockPath(s.path,s.basepath||'');
+      const fullPath=projectInterfacePath(s.path,s.basepath||'');
+      upsertBridgeRule({key:`${projectId}:${interfaceId}`,title:data.title || interfaceId,method:data.method,path:s.path,mockPath,fullPath:resolveFrontendMatchPath(fullPath,s.basepath || '',s.projectName || ''),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(projectId)}`});
       notify(s.saveMessage);
     }catch(e){
       s.saveState=configurationConfirmed?'unverified':'error';
@@ -2310,8 +2319,9 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
           state.saveMessage='已通过清单批量保存到 YApi';
           try{localStorage.setItem(storageKey,JSON.stringify({scenes:state.scenes,rules:state.rules,docPath:state.docPath ?? details.path,path:state.path,query:state.query,headers:state.headers,body:state.body,form:state.form,verified:true}));}catch{}
           const meta=await readProjectMeta(projectId,prefix).catch(()=>({basepath:state.basepath || '',name:state.projectName || ''}));
-          const mockPath=projectInterfacePath(details.path || item.path,meta.basepath);
-          upsertBridgeRule({key,title:details.title || item.title,method:details.method || item.method,path:details.path || item.path,mockPath,fullPath:resolveFrontendMatchPath(mockPath,meta.basepath,meta.name),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(projectId)}`});
+          const mockPath=rawYApiMockPath(details.path||item.path,meta.basepath);
+        const fullPath=projectInterfacePath(details.path||item.path,meta.basepath);
+          upsertBridgeRule({key,title:details.title || item.title,method:details.method || item.method,path:details.path || item.path,mockPath,fullPath:resolveFrontendMatchPath(fullPath,meta.basepath,meta.name),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(projectId)}`});
           items.push({ok:true,title:details.title || item.title,endpoint:`${details.method || item.method} ${details.path || item.path}`,message:savedCount>0?`已写入 ${savedCount} 条`:'已是最新'});
         }catch(error){
           items.push({ok:false,title:item.title,endpoint:`${item.method} ${item.path}`,message:error.message || '保存失败'});
