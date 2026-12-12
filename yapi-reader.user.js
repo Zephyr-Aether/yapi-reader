@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.13.1
+// @version      2.13.2
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
 // @downloadURL  https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
 // @description  以独立面板展示接口信息、请求参数和返回结构，支持复制 Swagger、接口清单、YApi 原生 Mock 调试及前端零侵入 Mock 拦截
@@ -1182,6 +1182,13 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     const mockPath=rawYApiMockPath(data.path,basepath);
       const fullPath=projectInterfacePath(data.path,basepath);
     upsertBridgeRule({key,title:data.title || currentId,method:data.method,path:data.path,mockPath,fullPath:resolveFrontendMatchPath(fullPath,basepath,projectName),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(project)}`});
+    if(!ms||(ms.basepath===undefined&&!ms.projectName)){
+      readProjectMeta(project,prefix).then(meta=>{
+        const mPath=rawYApiMockPath(data.path,meta.basepath);
+        const fPath=projectInterfacePath(data.path,meta.basepath);
+        upsertBridgeRule({key,title:data.title || currentId,method:data.method,path:data.path,mockPath:mPath,fullPath:resolveFrontendMatchPath(fPath,meta.basepath,meta.name),mockBaseUrl:`${location.origin}${prefix}/mock/${encodeURIComponent(project)}`});
+      }).catch(()=>{});
+    }
     saveCollection();renderCollection();notify(existed?`「${data.title || currentId}」已在清单中，已更新最新快照`:`已将「${data.title || currentId}」加入接口清单`);
   }
   renderCollection();
