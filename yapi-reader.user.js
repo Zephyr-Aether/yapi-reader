@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.15.2
+// @version      2.15.3
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -1223,7 +1223,7 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     const term=collectionQuery.trim().toLowerCase();
     const entries=term?[...collection].filter(([,item])=>`${item.title} ${item.method} ${item.path} ${item.project}`.toLowerCase().includes(term)):[...collection];
     const trashIcon='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m5 5v6m4-6v6"/></svg>';
-    const listHtml=collection.size ? (entries.length ? entries.map(([key,item])=>{const confirming=pendingRemoveKey===key;return `<div class="collection-row"><span class="item-text">${escape(item.title)}<small>${escape(item.project)} · ${escape(item.method)} ${escape(item.path)}</small></span><button type="button" data-remove-key="${escape(key)}" class="${confirming?'confirming':''}" aria-label="移除 ${escape(item.title)}" title="${confirming?'再次点击确认删除':'移除'}">${confirming?'确认删除':trashIcon}</button></div>`;}).join(''):'<div class="empty">没有匹配的接口</div>'):'<div class="empty">暂无接口。点击「加入清单」，再切换接口继续添加。</div>';
+    const listHtml=collection.size ? (entries.length ? entries.map(([key,item])=>{const confirming=pendingRemoveKey===key;return `<div class="collection-row"><span class="item-text" title="${escape(item.title)}&#10;${escape(item.project)} · ${escape(item.method)} ${escape(item.path)}">${escape(item.title)}<small>${escape(item.project)} · ${escape(item.method)} ${escape(item.path)}</small></span><button type="button" data-remove-key="${escape(key)}" class="${confirming?'confirming':''}" aria-label="移除 ${escape(item.title)}" title="${confirming?'再次点击确认删除':'移除'}">${confirming?'确认删除':trashIcon}</button></div>`;}).join(''):'<div class="empty">没有匹配的接口</div>'):'<div class="empty">暂无接口。点击「加入清单」，再切换接口继续添加。</div>';
     $('#launcher-collection-list').innerHTML=listHtml;
     shadow.querySelectorAll('[data-action="clear-collection"]').forEach(btn=>{btn.disabled=!collection.size;btn.classList.toggle('confirming',pendingClear);btn.textContent=pendingClear?'确认清空':'清空清单';});
     shadow.querySelectorAll('[data-action="batch-mock-collection"],[data-action="copy-openapi"]').forEach(btn=>{btn.disabled=!collection.size;});
