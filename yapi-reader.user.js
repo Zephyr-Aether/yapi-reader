@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.15.3
+// @version      2.15.4
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -1444,9 +1444,10 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     return issues;
   }
 
-  function withProjectPath(document, basepath) {
+  function withProjectPath(document, basepath, projectName = '') {
     const [[path,methods]]=Object.entries(document.paths);
-    return {...document,paths:{[projectInterfacePath(path,basepath)]:methods}};
+    const resolved=resolveFrontendMatchPath(projectInterfacePath(path,basepath),basepath,projectName);
+    return {...document,paths:{[resolved]:methods}};
   }
 
   function rawYApiMockPath(path,basepath) {
@@ -1553,12 +1554,12 @@ function projectInterfacePath(path,basepath) {
     const project=details.project_id ?? pathname.match(/\/project\/(\d+)/)?.[1];
     if(!project)throw Error('当前接口缺少项目 ID');
     const document=openapiDocument(details,id,()=>requestBodySection(details,true));
-    const basepath=await readProjectBasepath(project,pathname.split('/project/')[0]);
+    const meta=await readProjectMeta(project,pathname.split('/project/')[0]);
     if(location.pathname!==pathname||currentId!==id)throw Error('接口已切换，请重新复制');
-    const resolved=withProjectPath(document,basepath);
+    const resolved=withProjectPath(document,meta.basepath,meta.name);
     const fullPath=Object.keys(resolved.paths)[0];
     const title=details.title || id;
-    const entry={title,endpoint:`${details.method} ${fullPath}`,document:resolved,mockUrl:`${location.origin}${pathname.split('/project/')[0]}/mock/${encodeURIComponent(project)}${fullPath}`};
+    const entry={title,endpoint:`${details.method} ${fullPath}`,document:resolved,mockUrl:`${location.origin}${pathname.split('/project/')[0]}/mock/${encodeURIComponent(project)}${rawYApiMockPath(details.path,meta.basepath)}`};
     await copy(swaggerMarkdown([entry]),`已复制「${title}」的 Markdown 文档`);
   }
 
@@ -1572,8 +1573,8 @@ function projectInterfacePath(path,basepath) {
           const match=/^(\d+):(\d+)$/.exec(key);
           if(!match)throw Error('缺少有效的项目或接口 ID');
           const [,project,id]=match;
-          if(!projects.has(project))projects.set(project,readProjectBasepath(project,prefix));
-          const basepath=await projects.get(project);
+          if(!projects.has(project))projects.set(project,readProjectMeta(project,prefix));
+          const meta=await projects.get(project);
           let document=item.swagger;
           let issues=item.swaggerIssues;
           if(!document||!issues) {
@@ -1584,9 +1585,9 @@ function projectInterfacePath(path,basepath) {
             document=openapiDocument(details,id);
             issues=swaggerIssues(details);
           }
-          document=withProjectPath(document,basepath);
+          document=withProjectPath(document,meta.basepath,meta.name);
           const fullPath=Object.keys(document.paths)[0];
-          const mockUrl=`${location.origin}${prefix}/mock/${encodeURIComponent(project)}${fullPath}`;
+          const mockUrl=`${location.origin}${prefix}/mock/${encodeURIComponent(project)}${rawYApiMockPath(item.path,meta.basepath)}`;
           return {title,endpoint:`${item.method} ${fullPath}`,issues,document,mockUrl};
         }catch(error){return {title,endpoint:`${item.method} ${item.path}`,issues:[],error:error.message};}
       }));
