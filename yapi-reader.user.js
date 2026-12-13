@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.16.1
+// @version      2.17.0
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -539,7 +539,8 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       const dirtyEl = bs.querySelector('#bm-edit-dirty');
       if (dirtyEl) dirtyEl.classList.toggle('hidden', !editingRuleKey || getEditSnapshot() === editInitialSnapshot);
     };
-    const closeRuleEditor = () => {
+    const closeRuleEditor = (force = false) => {
+      if (!force && editingRuleKey && getEditSnapshot() !== editInitialSnapshot && !window.confirm('当前有未保存的修改，确定放弃并关闭吗？')) return;
       editingRuleKey = null;
       editInitialSnapshot = '';
       bs.querySelector('#bm-edit-dirty')?.classList.add('hidden');
@@ -729,7 +730,10 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
         const checked = isRuleEnabledForSite(r, s);
         const matchP = r.fullPath || r.path;
         const targetP = (r.mockBaseUrl || '') + (r.mockPath || matchP || '');
-        return `<div class="row${r.key === editingRuleKey ? ' editing' : ''}"><input type="checkbox" data-rule-key="${esc(r.key)}" ${checked ? 'checked' : ''}><span class="badge">${esc(r.method)}</span><div class="row-info"><div class="row-title">${esc(r.title)}</div><div class="row-path" title="拦截路径: ${esc(matchP)}&#10;Mock 目标: ${esc(targetP)}">${esc(matchP)}</div></div>${hasCustom ? '<span class="custom-pill">自定义</span>' : ''}${hit ? `<span class="status-pill" data-err="${hit.status >= 400}">${hit.status}</span>` : ''}<button type="button" class="d-btn" data-edit-rule="${esc(r.key)}">编辑返回</button></div>`;
+        const [pId, aId] = String(r.key || '').split(':');
+        const yapiRoot = String(r.mockBaseUrl || '').replace(/\/mock\/[^/]+$/, '');
+        const docUrl = yapiRoot && pId && aId ? `${yapiRoot}/project/${encodeURIComponent(pId)}/interface/api/${encodeURIComponent(aId)}` : '';
+        return `<div class="row${r.key === editingRuleKey ? ' editing' : ''}"><input type="checkbox" data-rule-key="${esc(r.key)}" ${checked ? 'checked' : ''}><span class="badge">${esc(r.method)}</span><div class="row-info"><div class="row-title">${esc(r.title)}</div><div class="row-path" title="拦截路径: ${esc(matchP)}&#10;Mock 目标: ${esc(targetP)}">${esc(matchP)}</div></div>${hasCustom ? '<span class="custom-pill">自定义</span>' : ''}${hit ? `<span class="status-pill" data-err="${hit.status >= 400}">${hit.status}</span>` : ''}${docUrl ? `<a class="d-btn" href="${esc(docUrl)}" target="_blank" rel="noopener" title="在 YApi 中查看接口文档" style="text-decoration:none">文档 ↗</a>` : ''}<button type="button" class="d-btn" data-edit-rule="${esc(r.key)}">编辑返回</button></div>`;
       }).join('') : '<div class="empty">没有匹配的接口规则</div>') : '<div class="empty">暂无接口规则，请在 YApi 将接口加入清单或保存 Mock。</div>';
       renderLogs();
     };
@@ -780,12 +784,21 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     });
+    if (initLayout.open) {
+      drawer.classList.remove('hidden');
+      render();
+    }
     pillEl.addEventListener('click', () => {
       if (pillDragged) { pillDragged = false; return; }
       drawer.classList.toggle('hidden');
-      if (!drawer.classList.contains('hidden')) render();
+      const isOpen = !drawer.classList.contains('hidden');
+      saveLayout({ open: isOpen });
+      if (isOpen) render();
     });
-    bs.querySelector('#bm-close').addEventListener('click', () => drawer.classList.add('hidden'));
+    bs.querySelector('#bm-close').addEventListener('click', () => {
+      drawer.classList.add('hidden');
+      saveLayout({ open: false });
+    });
     bs.querySelector('#bm-close-detail').addEventListener('click', () => { selectedLogId = null; renderLogs(); });
     bs.querySelector('#bm-master').addEventListener('change', e => { const s = readSiteState(readBridge()); s.enabled = e.target.checked; writeSiteState(s); render(); });
     sceneSelect.addEventListener('change', e => { const s = readSiteState(readBridge()); s.scene = e.target.value; writeSiteState(s); render(); });
@@ -920,11 +933,11 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       btn.textContent = '已复制';
       setTimeout(() => { btn.textContent = '复制'; }, 1200);
     });
-    bs.querySelector('#bm-edit-cancel').addEventListener('click', closeRuleEditor);
+    bs.querySelector('#bm-edit-cancel').addEventListener('click', () => closeRuleEditor(false));
     bs.querySelector('#bm-edit-reset').addEventListener('click', () => {
       if (!editingRuleKey) return;
       setCustomResponse(editingRuleKey, null);
-      closeRuleEditor();
+      closeRuleEditor(true);
     });
     bs.querySelector('#bm-edit-save').addEventListener('click', () => {
       if (!editingRuleKey) return;
@@ -938,7 +951,7 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
         return;
       }
       setCustomResponse(editingRuleKey, { status, delay, body: bodyStr });
-      closeRuleEditor();
+      closeRuleEditor(true);
     });
     bs.querySelector('#bm-list').addEventListener('change', e => {
       const key = e.target.dataset?.ruleKey;
