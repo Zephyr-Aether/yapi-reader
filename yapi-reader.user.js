@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.17.0
+// @version      2.17.1
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -784,7 +784,7 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     });
-    if (initLayout.open) {
+    if (savedLayout.open) {
       drawer.classList.remove('hidden');
       render();
     }
