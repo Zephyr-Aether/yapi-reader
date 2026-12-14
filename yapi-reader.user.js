@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.18.7
+// @version      2.18.8
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -707,8 +707,10 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       const b = readBridge();
       const s = readSiteState(b);
       const activeCount = b.rules.filter(r => isRuleEnabledForSite(r, s)).length;
+      const hitApis = new Set(bridgeLogs.map(l => l.key)).size;
       bs.querySelector('.dot').dataset.off = String(!s.enabled || activeCount === 0);
-      bs.querySelector('#bm-label').textContent = s.enabled ? `Mock · ${activeCount}/${b.rules.length}` : 'Mock · 已暂停';
+      bs.querySelector('#bm-label').textContent = s.enabled ? `Mock · ${activeCount}/${b.rules.length}${hitApis ? ` · 已请求 ${hitApis}` : ''}` : 'Mock · 已暂停';
+      pillEl.title = s.enabled ? `已启用 ${activeCount}/${b.rules.length} 条规则 · 本页已请求 ${hitApis} 个接口（共拦截 ${bridgeLogs.length} 次）` : 'Mock 已暂停，点击打开控制台';
       bs.querySelector('#bm-rule-count').textContent = `${activeCount}/${b.rules.length}`;
       bs.querySelector('#bm-master').checked = s.enabled;
       sceneSelect.value = s.scene;
