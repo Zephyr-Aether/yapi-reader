@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.18.1
+// @version      2.18.2
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -451,7 +451,7 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
     bs.appendChild(st);
     const box = document.createElement('div');
     box.className = 'wrap';
-    box.innerHTML = `<div class="drawer hidden"><div class="d-resizer" id="bm-resizer" title="拖拽调整高度"></div><div class="d-head"><div class="d-tabs"><button type="button" data-tab="logs" class="active">Network (<span id="bm-log-count">0</span>)</button><button type="button" data-tab="rules">Mock Rules (<span id="bm-rule-count">0/0</span>)</button><button type="button" data-tab="edit" id="bm-tab-edit-btn" class="tab-edit hidden"><span id="bm-tab-edit-label">编辑返回</span><span class="dirty-dot hidden" id="bm-edit-dirty" title="有未保存的修改"></span><span class="tab-close" id="bm-tab-edit-close" title="关闭">×</span></button></div><div class="d-right"><label class="d-switch"><input type="checkbox" id="bm-master"> <span>总开关</span></label><select id="bm-scene" aria-label="Mock 场景"><option value="success">成功</option><option value="business-error">业务失败</option><option value="http-error">HTTP 失败</option></select><button type="button" class="d-btn" id="bm-theme" title="切换深浅主题">◐</button><button type="button" class="d-close" id="bm-close" aria-label="关闭">×</button></div></div><div class="d-body" id="bm-tab-logs"><div class="d-toolbar"><button type="button" class="d-btn" id="bm-clear-logs">⊘ 清空</button><input type="search" id="bm-search" placeholder="Filter (路径、方法、状态码)"><span class="d-count" id="bm-req-count">0 requests</span></div><div class="d-split no-detail" id="bm-split"><div class="d-table-wrap"><table class="d-table"><thead><tr><th style="width:44%">Name</th><th style="width:14%">Method</th><th style="width:12%">Status</th><th style="width:16%">Scene</th><th style="width:14%">Time</th></tr></thead><tbody id="bm-log-list"></tbody></table></div><div class="d-col-resizer" id="bm-col-resizer" title="拖拽调整宽度"></div><div class="d-detail hidden" id="bm-detail"><div class="d-subtabs"><div class="d-subtabs-left"><button type="button" data-subtab="headers">Headers</button><button type="button" data-subtab="payload">Payload</button><button type="button" data-subtab="preview" class="active">Preview</button><button type="button" data-subtab="response">Response</button><button type="button" data-subtab="initiator">Initiator</button><button type="button" data-subtab="timing">Timing</button><button type="button" data-subtab="cookies">Cookies</button></div><div class="d-subtabs-right"><button type="button" class="d-btn" id="bm-toggle-expand">展开全部</button><button type="button" class="d-btn" id="bm-edit-from-log">修改返回</button><button type="button" class="d-btn" id="bm-copy-curl">复制 cURL</button><button type="button" class="d-btn" id="bm-copy-res">复制</button><button type="button" class="d-close" id="bm-close-detail" aria-label="关闭详情">×</button></div></div><div class="d-detail-pane" id="bm-detail-pane"></div></div></div></div><div class="d-body hidden" id="bm-tab-rules"><div class="d-toolbar"><label class="rules-checkall"><input type="checkbox" id="bm-rules-all"> <span>全选</span></label><input type="search" id="bm-rule-search" placeholder="Filter (接口名、路径、方法)"><span class="d-count" id="bm-rule-match-count"></span></div><div class="rules-wrap" id="bm-list"></div><div class="foot"><div class="foot-left"><button type="button" class="d-btn" id="bm-refresh">刷新规则</button><span class="foot-origin" title="当前生效站点">${esc(location.origin)}</span></div><button type="button" class="d-btn danger" id="bm-disable">停用本站点</button></div></div><div class="d-body hidden" id="bm-tab-edit"><div class="re-head"><span class="re-title" id="bm-edit-title"></span><div class="re-actions"><span class="re-group"><label style="font-size:11px;color:var(--dt-muted)">HTTP <input type="number" id="bm-edit-status" min="100" max="599" value="200"></label><label style="font-size:11px;color:var(--dt-muted)">延迟 <input type="number" id="bm-edit-delay" min="0" max="60000" value="0"> ms</label></span><span class="re-sep"></span><button type="button" class="d-btn" id="bm-edit-format">格式化</button><button type="button" class="d-btn" id="bm-edit-copy">复制</button><button type="button" class="d-btn" id="bm-edit-reset">恢复 YApi</button><button type="button" class="d-btn" id="bm-edit-cancel">取消</button><button type="button" class="d-btn primary" id="bm-edit-save" title="Cmd/Ctrl + S 保存">保存</button></div></div><div class="re-body-wrap"><div class="code-editor"><div class="ce-gutter" id="bm-edit-gutter" aria-hidden="true">1</div><div class="ce-stage"><pre class="ce-hl" id="bm-edit-hl" aria-hidden="true"></pre><textarea id="bm-edit-body" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div></div></div><div class="re-err hidden" id="bm-edit-err"></div></div></div><button type="button" class="pill"><span class="dot"></span><span id="bm-label">Mock</span></button>`;
+    box.innerHTML = `<div class="drawer hidden"><div class="d-resizer" id="bm-resizer" title="拖拽调整高度"></div><div class="d-head"><div class="d-tabs"><button type="button" data-tab="logs" class="active">Network (<span id="bm-log-count">0</span>)</button><button type="button" data-tab="rules">Mock Rules (<span id="bm-rule-count">0/0</span>)</button><button type="button" data-tab="edit" id="bm-tab-edit-btn" class="tab-edit hidden"><span id="bm-tab-edit-label">编辑返回</span><span class="dirty-dot hidden" id="bm-edit-dirty" title="有未保存的修改"></span><span class="tab-close" id="bm-tab-edit-close" title="关闭">×</span></button></div><div class="d-right"><label class="d-switch"><input type="checkbox" id="bm-master"> <span>总开关</span></label><select id="bm-scene" aria-label="Mock 场景"><option value="success">成功</option><option value="business-error">业务失败</option><option value="http-error">HTTP 失败</option></select><button type="button" class="d-btn" id="bm-theme" title="切换深浅主题">◐</button><button type="button" class="d-close" id="bm-close" aria-label="关闭">×</button></div></div><div class="d-body" id="bm-tab-logs"><div class="d-toolbar"><button type="button" class="d-btn" id="bm-clear-logs">⊘ 清空</button><input type="search" id="bm-search" placeholder="Filter (路径、方法、状态码)"><span class="d-count" id="bm-req-count">0 requests</span></div><div class="d-split no-detail" id="bm-split"><div class="d-table-wrap"><table class="d-table"><thead><tr><th style="width:44%">Name</th><th style="width:14%">Method</th><th style="width:12%">Status</th><th style="width:16%">Scene</th><th style="width:14%">Time</th></tr></thead><tbody id="bm-log-list"></tbody></table></div><div class="d-col-resizer" id="bm-col-resizer" title="拖拽调整宽度"></div><div class="d-detail hidden" id="bm-detail"><div class="d-subtabs"><div class="d-subtabs-left"><button type="button" data-subtab="headers">Headers</button><button type="button" data-subtab="payload">Payload</button><button type="button" data-subtab="preview" class="active">Preview</button><button type="button" data-subtab="response">Response</button><button type="button" data-subtab="initiator">Initiator</button><button type="button" data-subtab="timing">Timing</button><button type="button" data-subtab="cookies">Cookies</button></div><div class="d-subtabs-right"><button type="button" class="d-btn" id="bm-toggle-expand">展开全部</button><button type="button" class="d-btn" id="bm-edit-from-log">修改返回</button><button type="button" class="d-btn" id="bm-copy-curl">复制 cURL</button><button type="button" class="d-btn" id="bm-copy-res">复制</button><button type="button" class="d-close" id="bm-close-detail" aria-label="关闭详情">×</button></div></div><div class="d-detail-pane" id="bm-detail-pane"></div></div></div></div><div class="d-body hidden" id="bm-tab-rules"><div class="d-toolbar"><label class="rules-checkall"><input type="checkbox" id="bm-rules-all"> <span>全选</span></label><input type="search" id="bm-rule-search" placeholder="Filter (接口名、路径、方法)"><span class="d-count" id="bm-rule-match-count"></span></div><div class="rules-wrap" id="bm-list"></div><div class="foot"><div class="foot-left"><button type="button" class="d-btn" id="bm-refresh">刷新规则</button><span class="foot-origin" title="当前生效站点">${esc(location.origin)}</span></div><button type="button" class="d-btn danger" id="bm-disable">停用本站点</button></div></div><div class="d-body hidden" id="bm-tab-edit"><div class="re-head"><span class="re-title" id="bm-edit-title"></span><div class="re-actions"><span class="re-group"><label style="font-size:11px;color:var(--dt-muted)">HTTP <input type="number" id="bm-edit-status" min="100" max="599" value="200"></label><label style="font-size:11px;color:var(--dt-muted)">延迟 <input type="number" id="bm-edit-delay" min="0" max="60000" value="0"> ms</label></span><span class="re-sep"></span><button type="button" class="d-btn" id="bm-edit-format">格式化</button><button type="button" class="d-btn" id="bm-edit-regen" title="按当前 JSON 结构重新生成随机业务数据（不自动保存）">随机填充</button><button type="button" class="d-btn" id="bm-edit-copy">复制</button><button type="button" class="d-btn" id="bm-edit-reset">恢复 YApi</button><button type="button" class="d-btn" id="bm-edit-cancel">取消</button><button type="button" class="d-btn primary" id="bm-edit-save" title="Cmd/Ctrl + S 保存">保存</button></div></div><div class="re-body-wrap"><div class="code-editor"><div class="ce-gutter" id="bm-edit-gutter" aria-hidden="true">1</div><div class="ce-stage"><pre class="ce-hl" id="bm-edit-hl" aria-hidden="true"></pre><textarea id="bm-edit-body" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div></div></div><div class="re-err hidden" id="bm-edit-err"></div></div></div><button type="button" class="pill"><span class="dot"></span><span id="bm-label">Mock</span></button>`;
     bs.appendChild(box);
     document.documentElement.append(bridgeWidgetHost);
     const LAYOUT_KEY = 'yapi-reader:bridge-layout:v1';
@@ -919,6 +919,71 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       const errEl = bs.querySelector('#bm-edit-err');
       try {
         ta.value = JSON.stringify(JSON.parse(ta.value), null, 2);
+        syncCodeEditor();
+        updateEditDirty();
+        errEl.classList.add('hidden');
+      } catch (err) {
+        errEl.textContent = 'JSON 格式错误：' + err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+    const regenJsonDraft = (val, keyName = '', itemIndex = 0) => {
+      if (val === null || val === undefined) return val;
+      if (Array.isArray(val)) return val.map((item, i) => regenJsonDraft(item, keyName, i));
+      if (typeof val === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(val)) {
+          if (k === 'returnCode' || k === 'success' || k === 'message') out[k] = v;
+          else if (k === 'timestamp') out[k] = typeof v === 'number' ? Date.now() : String(Date.now());
+          else out[k] = regenJsonDraft(v, k, itemIndex);
+        }
+        return out;
+      }
+      const key = String(keyName || '');
+      if (typeof val === 'boolean') return itemIndex % 2 === 0;
+      if (typeof val === 'number') {
+        const isDecimalKey = /(amount|price|money|fee|cost|rate|ratio|percent|score|weight|lat|lng|longitude|latitude)$/i.test(key);
+        const isInt = Number.isInteger(val) && !isDecimalKey || (!isDecimalKey && /(id|count|num|total|size|page|current|status|state|type|code|sort|order|index|level|age|rank|qty|quantity|seconds?|minutes?|hours?|days?)$/i.test(key));
+        if (/^(pageNo|pageNum|current|pageIndex)$/i.test(key)) return 1;
+        if (/^(pageSize|size|limit)$/i.test(key)) return 10;
+        if (/^(total|totalCount|totalElements)$/i.test(key)) return 12 + Math.floor(Math.random() * 75);
+        if (/(status|state)$/i.test(key)) return 1;
+        if (/(^id$|Id$)/.test(key)) return 100001 + itemIndex + Math.floor(Math.random() * 50);
+        if (/(amount|price|money|fee|cost)$/i.test(key)) return Number((18 + Math.random() * 562).toFixed(2));
+        if (/(rate|ratio|percent)$/i.test(key)) return val <= 1 ? Number((0.15 + Math.random() * 0.83).toFixed(2)) : Number((15 + Math.random() * 83).toFixed(2));
+        return isInt ? 5 + Math.floor(Math.random() * 116) : Number((5 + Math.random() * 95).toFixed(2));
+      }
+      if (typeof val === 'string') {
+        const now = new Date(Date.now() - (itemIndex * 47 + Math.floor(Math.random() * 20)) * 60 * 1000);
+        const pad = n => String(n).padStart(2, '0');
+        const localDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const localDateTime = `${localDate} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        if (/(time|at)$/i.test(key)) return localDateTime;
+        if (/date$/i.test(key)) return localDate;
+        if (/email/i.test(key)) return ['zhangwei@example.com', 'lina@example.com', 'wangfang@example.com'][itemIndex % 3];
+        if (/(url|uri|link|img|image|avatar|icon|logo|pic|photo)$/i.test(key)) return `https://example.com/assets/demo-${itemIndex + 1}.png`;
+        if (/(phone|mobile|tel)$/i.test(key)) return ['13812345601', '13923456702', '13634567803', '15845678904'][itemIndex % 4];
+        if (/ip$/i.test(key)) return `192.168.1.${101 + itemIndex}`;
+        if (/(^id$|Id$)/.test(key)) return String(100001 + itemIndex + Math.floor(Math.random() * 50));
+        if (/(code|no|sn)$/i.test(key)) return `NO${now.getFullYear()}${String(1001 + itemIndex + Math.floor(Math.random() * 90))}`;
+        if (/province/i.test(key)) return ['江苏省', '浙江省', '广东省'][itemIndex % 3];
+        if (/city/i.test(key)) return ['南京市', '杭州市', '深圳市'][itemIndex % 3];
+        if (/(district|area|county)/i.test(key)) return ['建邺区', '西湖区', '南山区'][itemIndex % 3];
+        if (/(address|addr)/i.test(key)) return ['江苏省南京市建邺区江东中路100号', '浙江省杭州市西湖区文三路88号', '广东省深圳市南山区科技园南区66号'][itemIndex % 3];
+        if (/(store|shop|bar|netbar).*name$/i.test(key)) return ['星辰电竞馆', '极光云网吧', '领航电竞中心', '未来空间网咖'][(itemIndex + Math.floor(Math.random() * 4)) % 4];
+        if (/(company|enterprise|corp|supplier|merchant|customer|tenant).*name$/i.test(key)) return ['星辰科技有限公司', '云帆信息技术有限公司', '智联数字科技有限公司', '领航网络科技有限公司'][(itemIndex + Math.floor(Math.random() * 4)) % 4];
+        if (/(user|nick|real|creator|operator|owner|contact|author).*name$|^(creator|operator|author|owner|contact)$/i.test(key)) return ['张伟', '李娜', '王芳', '刘洋', '陈静'][(itemIndex + Math.floor(Math.random() * 5)) % 5];
+        if (/(remark|desc|description|note|memo)$/i.test(key)) return ['正常运营中', '系统自动生成测试备注', '已核验无异常'][itemIndex % 3];
+        return `测试数据${1 + Math.floor(Math.random() * 99)}`;
+      }
+      return val;
+    };
+    bs.querySelector('#bm-edit-regen').addEventListener('click', () => {
+      const ta = bs.querySelector('#bm-edit-body');
+      const errEl = bs.querySelector('#bm-edit-err');
+      try {
+        const parsed = JSON.parse(ta.value);
+        ta.value = JSON.stringify(regenJsonDraft(parsed), null, 2);
         syncCodeEditor();
         updateEditDirty();
         errEl.classList.add('hidden');
