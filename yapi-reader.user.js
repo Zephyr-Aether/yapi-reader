@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.17.1
+// @version      2.18.0
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -1896,39 +1896,85 @@ function projectInterfacePath(path,basepath) {
     if(parsed.raw!==undefined)return parsed.raw;
     const root=parsed.value;
     let generatedNodes=0;
-    function sample(node, seen=new Set(), depth=0) {
+    function sample(node, seen=new Set(), depth=0, keyName='', itemIndex=0) {
       if(depth>15 || ++generatedNodes>3000)return null;
       if(!node || typeof node!=='object')return null;
       if(node.const!==undefined)return node.const;
+      if(node.enum?.length)return node.enum[itemIndex % node.enum.length];
       if(!generate && node.example!==undefined)return node.example;
       if(!generate && node.default!==undefined)return node.default;
-      if(node.enum?.length)return node.enum[0];
-      if(node.$ref){if(seen.has(node.$ref))return null;const next=new Set(seen);next.add(node.$ref);const target=node.$ref.startsWith('#/')?node.$ref.slice(2).split('/').reduce((v,k)=>v?.[k.replace(/~1/g,'/').replace(/~0/g,'~')],root):null;return sample(target,next,depth+1);}
-      if(node.oneOf || node.anyOf)return sample((node.oneOf || node.anyOf)[0],seen,depth+1);
-      if(node.allOf)return Object.assign({},...node.allOf.map(s=>sample(s,seen,depth+1)));
+      if(node.$ref){if(seen.has(node.$ref))return null;const next=new Set(seen);next.add(node.$ref);const target=node.$ref.startsWith('#/')?node.$ref.slice(2).split('/').reduce((v,k)=>v?.[k.replace(/~1/g,'/').replace(/~0/g,'~')],root):null;return sample(target,next,depth+1,keyName,itemIndex);}
+      if(node.oneOf || node.anyOf)return sample((node.oneOf || node.anyOf)[0],seen,depth+1,keyName,itemIndex);
+      if(node.allOf)return Object.assign({},...node.allOf.map(s=>sample(s,seen,depth+1,keyName,itemIndex)));
       const type=Array.isArray(node.type)?node.type.find(t=>t!=='null'):node.type;
-      if(type==='object'||node.properties)return Object.fromEntries(Object.entries(node.properties || {}).map(([k,v])=>[k,sample(v,seen,depth+1)]));
+      if(type==='object'||node.properties)return Object.fromEntries(Object.entries(node.properties || {}).map(([k,v])=>[k,sample(v,seen,depth+1,k,itemIndex)]));
       if(type==='array') {
         const length=generate?Math.max(0,Math.min(10,node.maxItems ?? 3,Math.max(3,node.minItems ?? 0))):1;
-        return Array.from({length},(_,i)=>sample(Array.isArray(node.items)?node.items[i] ?? node.items[0]:node.items,seen,depth+1));
+        return Array.from({length},(_,i)=>sample(Array.isArray(node.items)?node.items[i] ?? node.items[0]:node.items,seen,depth+1,keyName,i));
       }
+      const key=String(keyName || '');
+      const desc=String(node.description || '');
       if(type==='integer'||type==='number') {
         if(!generate)return node.minimum ?? 1;
+        const isDecimalKey=/(amount|price|money|fee|cost|rate|ratio|percent|score|weight|lat|lng|longitude|latitude)$/i.test(key);
+        const isInt=type==='integer' || (!isDecimalKey && /(id|count|num|total|size|page|current|status|state|type|code|sort|order|index|level|age|rank|qty|quantity|seconds?|minutes?|hours?|days?)$/i.test(key));
         let min=Number.isFinite(node.minimum)?node.minimum:0;
         let max=Number.isFinite(node.maximum)?node.maximum:Math.max(100,min+100);
         if(typeof node.exclusiveMinimum==='number')min=node.exclusiveMinimum+1;
         else if(node.exclusiveMinimum===true)min+=1;
         if(typeof node.exclusiveMaximum==='number')max=node.exclusiveMaximum-1;
         else if(node.exclusiveMaximum===true)max-=1;
-        if(type==='integer'){min=Math.ceil(min);max=Math.floor(max);}
+        if(isInt){min=Math.ceil(min);max=Math.floor(max);}
         if(max<min)return min;
+        const clampNum=(v,intMode)=>{
+          const clamped=Math.min(max,Math.max(min,v));
+          return intMode?Math.round(clamped):Number(clamped.toFixed(2));
+        };
+        if(/^(pageNo|pageNum|current|pageIndex)$/i.test(key))return clampNum(1,true);
+        if(/^(pageSize|size|limit)$/i.test(key))return clampNum(10,true);
+        if(/^(total|totalCount|totalElements)$/i.test(key))return clampNum(12+Math.floor(Math.random()*75),true);
+        if(/(status|state)$/i.test(key)){
+          const dm=desc.match(/(?:^|[,，\s;；(（])(\d+)\s*[-:：=]/);
+          return clampNum(dm?Number(dm[1]):1,true);
+        }
+        if(/(^id$|Id$)/.test(key))return clampNum(100001+itemIndex,true);
+        if(/(amount|price|money|fee|cost)$/i.test(key))return clampNum(18+Math.random()*562,false);
+        if(/(rate|ratio|percent)$/i.test(key))return max<=1?clampNum(0.15+Math.random()*0.83,false):clampNum(15+Math.random()*83,false);
+        if(isInt){
+          const lo=Math.max(min,5),hi=Math.max(lo,Math.min(max,120));
+          return clampNum(lo+Math.floor(Math.random()*(hi-lo+1)),true);
+        }
         const value=min+Math.random()*(max-min);
-        return type==='integer'?Math.floor(value):Math.min(max,Math.max(min,Number(value.toFixed(2))));
+        return clampNum(value,false);
       }
-      if(type==='boolean')return generate?Math.random()>=0.5:true;
+      if(type==='boolean')return itemIndex%2===0;
       if(type==='null')return null;
-      const now=new Date();
-      let text=node.format==='date-time'?now.toISOString():node.format==='date'?now.toISOString().slice(0,10):node.format==='email'?'user@example.com':node.format==='uri'||node.format==='url'?'https://example.com':node.format==='uuid'?'123e4567-e89b-42d3-a456-426614174000':generate?'示例_'+Math.floor(Math.random()*10000):'示例';
+      const now=new Date(Date.now()-itemIndex*47*60*1000);
+      const pad=n=>String(n).padStart(2,'0');
+      const localDate=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+      const localDateTime=`${localDate} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      let text='';
+      if(node.format==='date-time'||/(time|at)$/i.test(key))text=localDateTime;
+      else if(node.format==='date'||/date$/i.test(key))text=localDate;
+      else if(node.format==='email'||/email/i.test(key))text=['zhangwei@example.com','lina@example.com','wangfang@example.com'][itemIndex%3];
+      else if(node.format==='uri'||node.format==='url'||/(url|uri|link|img|image|avatar|icon|logo|pic|photo)$/i.test(key))text=`https://example.com/assets/demo-${itemIndex+1}.png`;
+      else if(node.format==='uuid')text='123e4567-e89b-42d3-a456-426614174000';
+      else if(/(phone|mobile|tel)$/i.test(key))text=['13812345601','13923456702','13634567803','15845678904'][itemIndex%4];
+      else if(/ip$/i.test(key))text=`192.168.1.${101+itemIndex}`;
+      else if(/(^id$|Id$)/.test(key))text=String(100001+itemIndex);
+      else if(/(code|no|sn)$/i.test(key))text=`NO${now.getFullYear()}${String(1001+itemIndex)}`;
+      else if(/province/i.test(key))text=['江苏省','浙江省','广东省'][itemIndex%3];
+      else if(/city/i.test(key))text=['南京市','杭州市','深圳市'][itemIndex%3];
+      else if(/(district|area|county)/i.test(key))text=['建邺区','西湖区','南山区'][itemIndex%3];
+      else if(/(address|addr)/i.test(key))text=['江苏省南京市建邺区江东中路100号','浙江省杭州市西湖区文三路88号','广东省深圳市南山区科技园南区66号'][itemIndex%3];
+      else if(/(store|shop|bar|netbar).*name$/i.test(key))text=['星辰电竞馆','极光云网吧','领航电竞中心','未来空间网咖'][itemIndex%4];
+      else if(/(company|enterprise|corp|supplier|merchant|customer|tenant).*name$/i.test(key))text=['星辰科技有限公司','云帆信息技术有限公司','智联数字科技有限公司','领航网络科技有限公司'][itemIndex%4];
+      else if(/(user|nick|real|creator|operator|owner|contact|author).*name$|^(creator|operator|author|owner|contact)$/i.test(key))text=['张伟','李娜','王芳','刘洋','陈静'][itemIndex%5];
+      else if(/(remark|desc|description|note|memo)$/i.test(key))text=['正常运营中','系统自动生成测试备注','已核验无异常'][itemIndex%3];
+      else {
+        const cleanDesc=desc.replace(/[（(].*$/,'').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g,'').slice(0,8);
+        text=generate?(cleanDesc?`${cleanDesc}${itemIndex+1}`:`测试数据${itemIndex+1}`):'示例';
+      }
       if(!node.format){const max=Math.max(0,node.maxLength ?? 100),min=Math.min(max,node.minLength ?? 0,1000);text=text.padEnd(min,'例').slice(0,max);}
       return text;
     }
