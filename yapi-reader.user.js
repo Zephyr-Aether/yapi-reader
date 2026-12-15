@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YApi 接口阅读器
 // @namespace    local.yapi.reader
-// @version      2.19.2
+// @version      2.19.3
 // @homepageURL  https://greasyfork.org/zh-CN/scripts/607641-yapi-%E6%8E%A5%E5%8F%A3%E9%98%85%E8%AF%BB%E5%99%A8
 // @supportURL   https://github.com/Zephyr-Aether/yapi-reader/issues
 // @updateURL    https://raw.githubusercontent.com/Zephyr-Aether/yapi-reader/main/yapi-reader.user.js
@@ -496,12 +496,21 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       e.preventDefault();
       const startY = e.clientY;
       const startH = drawer.getBoundingClientRect().height;
+      let lastRawH = startH;
       const onMove = ev => {
-        const next = Math.max(68, Math.min(window.innerHeight * 0.85, startH + (startY - ev.clientY)));
-        drawer.style.height = `${next}px`;
+        lastRawH = Math.max(36, Math.min(window.innerHeight * 0.85, startH + (startY - ev.clientY)));
+        drawer.style.height = `${Math.round(lastRawH)}px`;
       };
       const onUp = () => {
-        saveLayout({ height: drawer.style.height });
+        if (lastRawH < 64) {
+          drawer.style.height = `${Math.max(68, Math.round(startH))}px`;
+          drawer.classList.add('hidden');
+          bs.querySelector('.pill')?.classList.remove('hidden');
+          saveLayout({ open: false, height: drawer.style.height });
+        } else {
+          drawer.style.height = `${Math.max(68, Math.round(lastRawH))}px`;
+          saveLayout({ height: drawer.style.height });
+        }
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
       };
@@ -770,6 +779,7 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
       const startY = e.clientY;
       const startLeft = box.getBoundingClientRect().left;
       let dragMode = null;
+      let lastPullH = 340;
       pillDragged = false;
       const onMove = ev => {
         const dx = ev.clientX - startX;
@@ -787,8 +797,8 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
           pillDragged = true;
         }
         if (dragMode === 'up') {
-          const nextH = Math.max(68, Math.min(window.innerHeight * 0.85, window.innerHeight - ev.clientY));
-          drawer.style.height = `${Math.round(nextH)}px`;
+          lastPullH = Math.max(36, Math.min(window.innerHeight * 0.85, window.innerHeight - ev.clientY));
+          drawer.style.height = `${Math.round(lastPullH)}px`;
         } else {
           box.style.left = `${clampPillX(startLeft + dx)}px`;
           box.style.transform = 'none';
@@ -798,7 +808,14 @@ YApi 平台地址/mock/项目ID/项目公共路径/接口路径
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         if (dragMode === 'up') {
-          saveLayout({ open: true, height: drawer.style.height });
+          if (lastPullH < 64) {
+            drawer.classList.add('hidden');
+            drawer.style.height = savedLayout.height || '340px';
+            syncPillVisibility();
+            saveLayout({ open: false });
+          } else {
+            saveLayout({ open: true, height: drawer.style.height });
+          }
         } else if (dragMode === 'x') {
           try { localStorage.setItem('yapi_reader_pill_x', String(Math.round(parseFloat(box.style.left) || 0))); } catch {}
         }
